@@ -43,8 +43,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if context == "pause" and get_tree().paused and event.is_action_pressed("pause_game"):
 		resume_game()
 		get_viewport().set_input_as_handled()
-	elif context == "pause" and event.is_action_pressed("ui_cancel") and current_screen != "pause":
-		_go_back()
+	elif context == "pause" and event.is_action_pressed("ui_cancel"):
+		if not visible:
+			open_pause_menu()
+		elif current_screen != "pause":
+			_go_back()
 		get_viewport().set_input_as_handled()
 
 

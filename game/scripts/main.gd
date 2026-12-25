@@ -5,8 +5,6 @@ var elapsed := 0.0
 var completed := false
 var save_timer := 0.0
 
-@onready var pause_menu: Control = $CanvasLayer/PauseMenu
-
 
 func _process(delta: float) -> void:
 	if completed:
@@ -36,9 +34,9 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().paused:
 		return
-	if event.is_action_pressed("pause_game") or event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("pause_game"):
+		get_tree().paused = true
 		SaveManager.save_level_progress(elapsed, completed)
-		pause_menu.open_pause_menu()
 		get_viewport().set_input_as_handled()
 
 
