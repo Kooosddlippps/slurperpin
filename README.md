@@ -13,7 +13,7 @@ The project uses Godot 4. Open this folder as a Godot project to run it. The fir
 
 ## Starter build
 
-The level moves from start to finish automatically, then holds on a completion state. The menu can start a new run, resume saved progress, change fullscreen mode, or exit. Press Escape during the level to return to the menu.
+The main menu contains Start Game, Settings, and Exit. The level moves from start to finish automatically, then holds on a completion state. Escape opens an in-level menu with Continue, Settings, and Exit. P pauses or resumes the level; Settings → Keybinds can rebind that action and reset it to P.
 
 ## Windows build
 

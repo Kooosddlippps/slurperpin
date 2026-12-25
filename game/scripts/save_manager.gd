@@ -2,6 +2,11 @@ extends Node
 
 const SAVE_PATH := "user://save.cfg"
 const SETTINGS_PATH := "user://settings.cfg"
+const DEFAULT_PAUSE_KEY := KEY_P
+
+
+func _ready() -> void:
+	_apply_pause_key(get_pause_keycode())
 
 
 func has_save() -> bool:
@@ -47,8 +52,43 @@ func set_fullscreen(enabled: bool) -> void:
 
 func apply_saved_settings() -> void:
 	_apply_fullscreen(is_fullscreen())
+	_apply_pause_key(get_pause_keycode())
+
+
+func get_pause_keycode() -> int:
+	var settings_file := ConfigFile.new()
+	if settings_file.load(SETTINGS_PATH) != OK:
+		return DEFAULT_PAUSE_KEY
+	return int(settings_file.get_value("controls", "pause_keycode", DEFAULT_PAUSE_KEY))
+
+
+func get_pause_key_name() -> String:
+	return OS.get_keycode_string(get_pause_keycode())
+
+
+func set_pause_keycode(keycode: int) -> void:
+	if keycode == KEY_NONE:
+		return
+	var settings_file := ConfigFile.new()
+	settings_file.load(SETTINGS_PATH)
+	settings_file.set_value("controls", "pause_keycode", keycode)
+	settings_file.save(SETTINGS_PATH)
+	_apply_pause_key(keycode)
+
+
+func reset_keybinds() -> void:
+	set_pause_keycode(DEFAULT_PAUSE_KEY)
 
 
 func _apply_fullscreen(enabled: bool) -> void:
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED
 	DisplayServer.window_set_mode(mode)
+
+
+func _apply_pause_key(keycode: int) -> void:
+	if not InputMap.has_action("pause_game"):
+		InputMap.add_action("pause_game")
+	InputMap.action_erase_events("pause_game")
+	var pause_event := InputEventKey.new()
+	pause_event.physical_keycode = keycode
+	InputMap.action_add_event("pause_game", pause_event)
