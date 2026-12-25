@@ -1,6 +1,6 @@
 # Slurperpin
 
-Slurperpin is a game in development.
+Slurperpin is a one-level, 2D-first game prototype. The level runs and completes on its own; no player input is required.
 
 ## Project layout
 
@@ -9,7 +9,11 @@ Slurperpin is a game in development.
 - `docs/` — design notes and development documentation
 - `build/` — local packaged builds (ignored by Git)
 
-The engine and target platforms are still to be chosen. Once selected, this README will include the exact setup, run, and build instructions.
+The project uses Godot 4. Open this folder as a Godot project to run it. The first desktop export target is Windows; macOS and Linux can be added when needed.
+
+## Starter build
+
+The starter scene shows one level moving from start to finish automatically, then holds on a completion state. This keeps the initial experience intentionally input-free while giving the project a runnable desktop target.
 
 ## Development
 
