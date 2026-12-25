@@ -5,6 +5,10 @@ config_version=5
 config/name="Slurperpin"
 run/main_scene="res://game/scenes/main.tscn"
 
+[autoload]
+
+SaveManager="*res://game/scripts/save_manager.gd"
+
 [display]
 
 window/size/viewport_width=960

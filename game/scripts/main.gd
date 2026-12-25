@@ -1,9 +1,11 @@
 extends Node2D
 
 const LEVEL_DURATION := 18.0
+const MENU_SCENE := "res://game/scenes/main.tscn"
 
 var elapsed := 0.0
 var completed := false
+var save_timer := 0.0
 
 
 func _process(delta: float) -> void:
@@ -11,9 +13,30 @@ func _process(delta: float) -> void:
 		return
 
 	elapsed = minf(elapsed + delta, LEVEL_DURATION)
+	save_timer += delta
 	if elapsed >= LEVEL_DURATION:
 		completed = true
+		SaveManager.save_level_progress(elapsed, true)
+	elif save_timer >= 1.0:
+		save_timer = 0.0
+		SaveManager.save_level_progress(elapsed, false)
 	queue_redraw()
+
+
+func _ready() -> void:
+	var progress := SaveManager.get_level_progress()
+	elapsed = clampf(float(progress.get("elapsed", 0.0)), 0.0, LEVEL_DURATION)
+	completed = bool(progress.get("completed", false)) or elapsed >= LEVEL_DURATION
+	if completed:
+		elapsed = LEVEL_DURATION
+		SaveManager.save_level_progress(elapsed, true)
+	queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		SaveManager.save_level_progress(elapsed, completed)
+		get_tree().change_scene_to_file(MENU_SCENE)
 
 
 func _draw() -> void:
@@ -47,6 +70,7 @@ func _draw() -> void:
 
 	draw_string(font, Vector2(72, size.y - 106), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, status_color)
 	draw_string(font, Vector2(72, size.y - 76), "No input required.", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("64748b"))
+	draw_string(font, Vector2(size.x - 160, size.y - 76), "Esc: menu", HORIZONTAL_ALIGNMENT_RIGHT, 88, 13, Color("64748b"))
 	draw_rect(Rect2(Vector2(72, size.y - 43), Vector2(size.x - 144, 2)), Color("202b3b"))
 	draw_rect(Rect2(Vector2(72, size.y - 43), Vector2((size.x - 144) * progress, 2)), Color("75d9c5"))
 

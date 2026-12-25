@@ -13,7 +13,11 @@ The project uses Godot 4. Open this folder as a Godot project to run it. The fir
 
 ## Starter build
 
-The starter scene shows one level moving from start to finish automatically, then holds on a completion state. This keeps the initial experience intentionally input-free while giving the project a runnable desktop target.
+The level moves from start to finish automatically, then holds on a completion state. The menu can start a new run, resume saved progress, change fullscreen mode, or exit. Press Escape during the level to return to the menu.
+
+## Windows build
+
+Open the project in Godot and choose **Project → Export → Windows Desktop**. The export preset writes `build/Slurperpin.exe` with the game data embedded.
 
 ## Development
 
