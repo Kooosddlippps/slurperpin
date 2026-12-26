@@ -2,11 +2,25 @@ extends Node
 
 const SAVE_PATH := "user://save.cfg"
 const SETTINGS_PATH := "user://settings.cfg"
-const DEFAULT_PAUSE_KEY := KEY_P
+const DEFAULT_BINDINGS := {
+	"pause_game": KEY_P,
+	"move_up": KEY_W,
+	"move_down": KEY_S,
+	"move_left": KEY_A,
+	"move_right": KEY_D,
+	"run": KEY_ENTER,
+	"interact": KEY_E,
+}
+const MOVEMENT_ARROW_KEYS := {
+	"move_up": KEY_UP,
+	"move_down": KEY_DOWN,
+	"move_left": KEY_LEFT,
+	"move_right": KEY_RIGHT,
+}
 
 
 func _ready() -> void:
-	_apply_pause_key(get_pause_keycode())
+	apply_saved_settings()
 
 
 func has_save() -> bool:
@@ -52,14 +66,23 @@ func set_fullscreen(enabled: bool) -> void:
 
 func apply_saved_settings() -> void:
 	_apply_fullscreen(is_fullscreen())
-	_apply_pause_key(get_pause_keycode())
+	for action_variant in DEFAULT_BINDINGS.keys():
+		var action_name: String = str(action_variant)
+		_apply_binding(action_name, get_binding_keycode(action_name))
 
 
 func get_pause_keycode() -> int:
+	return get_binding_keycode("pause_game")
+
+
+func get_binding_keycode(action_name: String) -> int:
+	if not DEFAULT_BINDINGS.has(action_name):
+		return KEY_NONE
 	var settings_file := ConfigFile.new()
 	if settings_file.load(SETTINGS_PATH) != OK:
-		return DEFAULT_PAUSE_KEY
-	return int(settings_file.get_value("controls", "pause_keycode", DEFAULT_PAUSE_KEY))
+		return int(DEFAULT_BINDINGS[action_name])
+	var config_key := "pause_keycode" if action_name == "pause_game" else "%s_keycode" % action_name
+	return int(settings_file.get_value("controls", config_key, DEFAULT_BINDINGS[action_name]))
 
 
 func get_pause_key_name() -> String:
@@ -67,17 +90,49 @@ func get_pause_key_name() -> String:
 
 
 func set_pause_keycode(keycode: int) -> void:
-	if keycode == KEY_NONE:
-		return
+	set_binding_keycode("pause_game", keycode)
+
+
+func get_binding_key_name(action_name: String) -> String:
+	return OS.get_keycode_string(get_binding_keycode(action_name))
+
+
+func get_binding_conflict(action_name: String, keycode: int) -> String:
+	for action_variant in DEFAULT_BINDINGS.keys():
+		var other_action: String = str(action_variant)
+		if other_action != action_name and get_binding_keycode(other_action) == keycode:
+			return other_action
+	for movement_action_variant in MOVEMENT_ARROW_KEYS.keys():
+		var movement_action: String = str(movement_action_variant)
+		if movement_action != action_name and int(MOVEMENT_ARROW_KEYS[movement_action]) == keycode:
+			return movement_action
+	return ""
+
+
+func set_binding_keycode(action_name: String, keycode: int) -> bool:
+	if not DEFAULT_BINDINGS.has(action_name) or keycode == KEY_NONE:
+		return false
+	if get_binding_conflict(action_name, keycode) != "":
+		return false
 	var settings_file := ConfigFile.new()
 	settings_file.load(SETTINGS_PATH)
-	settings_file.set_value("controls", "pause_keycode", keycode)
-	settings_file.save(SETTINGS_PATH)
-	_apply_pause_key(keycode)
+	var config_key := "pause_keycode" if action_name == "pause_game" else "%s_keycode" % action_name
+	settings_file.set_value("controls", config_key, keycode)
+	if settings_file.save(SETTINGS_PATH) != OK:
+		return false
+	_apply_binding(action_name, keycode)
+	return true
 
 
 func reset_keybinds() -> void:
-	set_pause_keycode(DEFAULT_PAUSE_KEY)
+	var settings_file := ConfigFile.new()
+	settings_file.load(SETTINGS_PATH)
+	for action_variant in DEFAULT_BINDINGS.keys():
+		var action_name: String = str(action_variant)
+		var config_key := "pause_keycode" if action_name == "pause_game" else "%s_keycode" % action_name
+		settings_file.set_value("controls", config_key, DEFAULT_BINDINGS[action_name])
+		_apply_binding(action_name, int(DEFAULT_BINDINGS[action_name]))
+	settings_file.save(SETTINGS_PATH)
 
 
 func _apply_fullscreen(enabled: bool) -> void:
@@ -85,10 +140,18 @@ func _apply_fullscreen(enabled: bool) -> void:
 	DisplayServer.window_set_mode(mode)
 
 
-func _apply_pause_key(keycode: int) -> void:
-	if not InputMap.has_action("pause_game"):
-		InputMap.add_action("pause_game")
-	InputMap.action_erase_events("pause_game")
-	var pause_event := InputEventKey.new()
-	pause_event.physical_keycode = keycode
-	InputMap.action_add_event("pause_game", pause_event)
+func _apply_binding(action_name: String, keycode: int) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	InputMap.action_erase_events(action_name)
+	_add_key_event(action_name, keycode)
+	if MOVEMENT_ARROW_KEYS.has(action_name):
+		var arrow_keycode: int = int(MOVEMENT_ARROW_KEYS[action_name])
+		if arrow_keycode != keycode:
+			_add_key_event(action_name, arrow_keycode)
+
+
+func _add_key_event(action_name: String, keycode: int) -> void:
+	var key_event := InputEventKey.new()
+	key_event.physical_keycode = keycode
+	InputMap.action_add_event(action_name, key_event)

@@ -13,7 +13,7 @@ The project uses Godot 4. Open this folder as a Godot project to run it. The fir
 
 ## Starter build
 
-The main menu contains Start Game, Settings, and Exit. The level moves from start to finish automatically, then holds on a completion state. Escape opens an in-level menu with Continue, Settings, and Exit and pauses the level. P freezes or resumes the level without showing a menu. Settings → Keybinds can rebind P and reset it to the default.
+The main menu contains Start Game, Settings, and Exit to Desktop. Arrow Up/Down moves menu focus; Enter or Space activates the focused option. The level previews a locked route, gives the player a short window to queue movement and switch inputs, then plays the plan back automatically. A failed plan loops into another attempt; a successful run completes the level. Escape opens an in-level menu with Continue, Settings, Exit to Main Menu, and Exit to Desktop and pauses the level. P freezes or resumes the level without showing a menu. Settings → Keybinds can rebind Pause, each movement direction, Run, and Interact; arrows remain available for movement.
 
 ## Windows build
 
