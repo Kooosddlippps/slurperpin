@@ -25,7 +25,6 @@ var focus_controls: Array[Control] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	SaveManager.apply_saved_settings()
 	var background := ColorRect.new()
 	background.color = Color("090d14") if context == "main" else Color(0.035, 0.047, 0.067, 0.86)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -57,10 +56,29 @@ func _input(event: InputEvent) -> void:
 			is_listening_for_key = false
 			_update_binding_button(listening_action)
 		get_viewport().set_input_as_handled()
+		return
+
+	if not visible or focus_controls.is_empty() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.is_action_pressed("move_up"):
+		_move_focus(-1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("move_down"):
+		_move_focus(1)
+		get_viewport().set_input_as_handled()
+
+
+func _move_focus(direction: int) -> void:
+	var current_focus := get_viewport().gui_get_focus_owner()
+	var current_index := focus_controls.find(current_focus)
+	if current_index < 0:
+		current_index = 0 if direction > 0 else focus_controls.size() - 1
+	else:
+		current_index = posmod(current_index + direction, focus_controls.size())
+	focus_controls[current_index].grab_focus()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-
 	if context == "pause" and get_tree().paused and event.is_action_pressed("pause_game"):
 		resume_game()
 		get_viewport().set_input_as_handled()
@@ -72,11 +90,17 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		else:
 			_go_back()
 		get_viewport().set_input_as_handled()
+	elif context == "main" and current_screen != "main" and event.is_action_pressed("ui_cancel"):
+		_go_back()
+		get_viewport().set_input_as_handled()
 
 
 func open_pause_menu() -> void:
 	if context != "pause":
 		return
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method("cache_results_focus"):
+		scene.cache_results_focus()
 	get_tree().paused = true
 	visible = true
 	_show_pause_menu()
@@ -86,6 +110,9 @@ func resume_game() -> void:
 	is_listening_for_key = false
 	get_tree().paused = false
 	visible = false
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method("restore_results_focus"):
+		scene.call_deferred("restore_results_focus")
 
 
 func _show_main_menu() -> void:
@@ -96,6 +123,8 @@ func _show_main_menu() -> void:
 	column.add_child(_make_label("See the level. Plan the run.", 15, Color("8292a8")))
 	_add_spacer(column, 18)
 	_add_button(column, "Start Game", _start_game)
+	if SaveManager.has_save():
+		_add_button(column, "Continue", _continue_game)
 	_add_button(column, "Settings", _show_settings)
 	_add_button(column, "Exit to Desktop", _exit_game)
 
@@ -253,6 +282,10 @@ func _start_game() -> void:
 	get_tree().change_scene_to_file(LEVEL_SCENE)
 
 
+func _continue_game() -> void:
+	get_tree().change_scene_to_file(LEVEL_SCENE)
+
+
 func _begin_key_binding(action_name: String) -> void:
 	is_listening_for_key = true
 	listening_action = action_name
@@ -283,6 +316,8 @@ func _reset_keybinds() -> void:
 
 
 func _binding_label(action_name: String) -> String:
+	if action_name == "undo":
+		return "Undo"
 	for row in BINDING_ROWS:
 		if str(row[1]) == action_name:
 			return str(row[0])

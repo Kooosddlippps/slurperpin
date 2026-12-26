@@ -1,6 +1,6 @@
 # Slurperpin
 
-Slurperpin is a one-level, 2D-first game prototype. The level runs and completes on its own; no player input is required.
+Slurperpin is a 2D-first pathfinding game prototype. Players study each maze, enter a route, then watch the plan play back on its own.
 
 ## Project layout
 
@@ -13,7 +13,7 @@ The project uses Godot 4. Open this folder as a Godot project to run it. The fir
 
 ## Starter build
 
-The main menu contains Start Game, Settings, and Exit to Desktop. Arrow Up/Down moves menu focus; Enter or Space activates the focused option. The level previews a locked route, gives the player a short window to queue movement and switch inputs, then plays the plan back automatically. A failed plan loops into another attempt; a successful run completes the level. Escape opens an in-level menu with Continue, Settings, Exit to Main Menu, and Exit to Desktop and pauses the level. P freezes or resumes the level without showing a menu. Settings → Keybinds can rebind Pause, each movement direction, Run, and Interact; arrows remain available for movement.
+The main menu contains Start Game, Continue when a campaign save exists, Settings, and Exit to Desktop. Arrow Up/Down and the bound Move Up/Down keys move menu focus; Enter or Space activates the focused option. Levels 1–5 are hand-made: Behind You, Toll Road, Two Keys, Leave It Alone, and No Going Back. They introduce permanent lettered gates, seesaw gates, and cracked floor; levels 6–50 retain their generated layouts. Their shortest routes are calculated across position and puzzle state, including Interact inputs, and their scores and ratings start fresh. Each level previews the pathfinding space, gives the player time to queue movement, then plays the plan back automatically. Failed plans are recorded and loop into another attempt. A completed level records planning time, input count, route efficiency, attempts, and a multiplicative score; the result screen includes local top-five scores and thumbs-up/down level feedback. The player can redo the level or continue. Escape opens an in-level menu with Continue, Settings, Exit to Main Menu, and Exit to Desktop and pauses the level. P freezes or resumes the level without showing a menu. Settings → Keybinds can rebind Pause, each movement direction, Run, and Interact; arrows remain available for movement.
 
 ## Windows build
 
